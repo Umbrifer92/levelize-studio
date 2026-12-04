@@ -1,0 +1,24 @@
+
+# Node.js
+node_modules/
+dist/
+
+# Rust / Tauri
+src-tauri/target/
+
+# Fichiers temporaires
+*.bak
+*.log
+*.tmp
+core
+core.*
+
+# Environnement local
+.env
+.env.*
+!.env.example
+
+# Système
+.DS_Store
+Thumbs.db
+

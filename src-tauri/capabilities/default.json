@@ -1,0 +1,11 @@
+{
+  "identifier": "default",
+  "description": "Permissions de base de Levelize Studio",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
+}
