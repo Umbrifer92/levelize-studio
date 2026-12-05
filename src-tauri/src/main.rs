@@ -97,8 +97,7 @@ fn check_levelize() -> Result<String, String> {
     }
 }
 
-#[tauri::command]
-fn process_batch(app: AppHandle, request: BatchRequest) -> Result<BatchResult, String> {
+fn process_batch_blocking(app: AppHandle, request: BatchRequest) -> Result<BatchResult, String> {
     if request.files.is_empty() { return Err("Ajoutez au moins un fichier audio.".into()); }
     let out_dir = PathBuf::from(&request.output_dir);
     std::fs::create_dir_all(&out_dir).map_err(|e| format!("Impossible de créer le dossier de sortie : {e}"))?;
@@ -170,6 +169,15 @@ fn process_batch(app: AppHandle, request: BatchRequest) -> Result<BatchResult, S
     let success_count = results.iter().filter(|r| r.success).count();
     let error_count = results.len() - success_count;
     Ok(BatchResult { results, success_count, error_count })
+}
+
+#[tauri::command]
+async fn process_batch(app: AppHandle, request: BatchRequest) -> Result<BatchResult, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        process_batch_blocking(app, request)
+    })
+    .await
+    .map_err(|e| format!("Erreur du traitement en arrière-plan : {e}"))?
 }
 
 #[tauri::command]
